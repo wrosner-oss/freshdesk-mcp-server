@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "freshdesk": {
+      "type": "http",
+      "url": "${FRESHDESK_MCP_URL:-http://localhost:3000}/mcp",
+      "headers": {
+        "X-FreshDesk-Api-Key": "${FRESHDESK_API_KEY}"
+      }
+    }
+  }
+}
