@@ -37,9 +37,21 @@ if (!MCP_SERVER_URL) {
 }
 
 const app = express();
+// Trust one upstream proxy (Pangolin in front of this container).
+// If exposed directly to the internet, remove this line — X-Forwarded-* becomes spoofable.
 app.set('trust proxy', 1);
-app.use(express.json({ limit: '10mb' }));
+// JSON-RPC envelopes are small; cap well below anything a DoS amplifier would want.
+app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: false }));
+
+function escapeHtml(s: string): string {
+  return s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
 const issuerUrl = new URL(MCP_SERVER_URL || `http://localhost:${PORT}`);
 const mcpServerUrl = new URL(`${issuerUrl.origin}/mcp`);
@@ -84,7 +96,7 @@ app.post('/oauth/login', async (req, res) => {
       .status(401)
       .send(
         `<html><body style="font-family:system-ui;max-width:400px;margin:80px auto;padding:0 20px">` +
-          `<p style="color:red">${result.error}</p>` +
+          `<p style="color:red">${escapeHtml(result.error)}</p>` +
           `<a href="javascript:history.back()">Try again</a></body></html>`,
       );
   }
