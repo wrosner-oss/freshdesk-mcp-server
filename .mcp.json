@@ -4,7 +4,7 @@
       "type": "http",
       "url": "https://freshdesk-mcp.pangolin.showgroundslive.com/mcp",
       "headers": {
-        "X-FreshDesk-Api-Key": "${FRESHDESK_API_KEY}"
+        "Authorization": "Bearer ${MCP_AUTH_TOKEN}"
       }
     }
   }
