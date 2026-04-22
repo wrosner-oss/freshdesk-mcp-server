@@ -8,10 +8,10 @@ export interface FreshDeskResponse<T> {
 }
 
 export class FreshDeskClient {
-  private baseUrl: string;
-  private authHeader: string;
+  private readonly baseUrl: string;
+  private readonly authHeader: string;
 
-  constructor(private domain: string, apiKey: string) {
+  constructor(domain: string, apiKey: string) {
     this.baseUrl = `https://${domain}.freshdesk.com/api/v2`;
     this.authHeader = 'Basic ' + Buffer.from(apiKey + ':X').toString('base64');
   }

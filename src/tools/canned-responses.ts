@@ -5,7 +5,6 @@ import { truncateHtml } from '../utils/formatting.js';
 import { z } from 'zod';
 
 export function registerCannedResponseTools(server: McpServer, client: FreshDeskClient) {
-  // Use an empty input schema so the callback gets (args) signature
   server.registerTool(
     'freshdesk_list_canned_responses',
     {
