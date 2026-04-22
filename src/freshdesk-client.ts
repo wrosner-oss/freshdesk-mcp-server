@@ -8,18 +8,15 @@ export interface FreshDeskResponse<T> {
 }
 
 export class FreshDeskClient {
-  private baseUrl: string;
+  private readonly baseUrl: string;
+  private readonly authHeader: string;
 
-  constructor(private domain: string) {
+  constructor(domain: string, apiKey: string) {
     this.baseUrl = `https://${domain}.freshdesk.com/api/v2`;
-  }
-
-  private buildAuth(apiKey: string): string {
-    return 'Basic ' + Buffer.from(apiKey + ':X').toString('base64');
+    this.authHeader = 'Basic ' + Buffer.from(apiKey + ':X').toString('base64');
   }
 
   async request<T>(
-    apiKey: string,
     method: string,
     path: string,
     options?: {
@@ -49,7 +46,7 @@ export class FreshDeskClient {
     }
 
     const headers: Record<string, string> = {
-      'Authorization': this.buildAuth(apiKey),
+      'Authorization': this.authHeader,
       'Content-Type': 'application/json',
     };
 
@@ -72,7 +69,6 @@ export class FreshDeskClient {
       throw new FreshDeskApiError(response.status, `FreshDesk API error`, body);
     }
 
-    // 204 No Content
     if (response.status === 204) {
       return {
         data: undefined as T,
@@ -90,23 +86,23 @@ export class FreshDeskClient {
     };
   }
 
-  async get<T>(apiKey: string, path: string, options?: {
+  async get<T>(path: string, options?: {
     params?: Record<string, string | number | boolean | undefined>;
     page?: number;
     perPage?: number;
   }): Promise<FreshDeskResponse<T>> {
-    return this.request<T>(apiKey, 'GET', path, options);
+    return this.request<T>('GET', path, options);
   }
 
-  async post<T>(apiKey: string, path: string, body?: unknown): Promise<FreshDeskResponse<T>> {
-    return this.request<T>(apiKey, 'POST', path, { body });
+  async post<T>(path: string, body?: unknown): Promise<FreshDeskResponse<T>> {
+    return this.request<T>('POST', path, { body });
   }
 
-  async put<T>(apiKey: string, path: string, body?: unknown): Promise<FreshDeskResponse<T>> {
-    return this.request<T>(apiKey, 'PUT', path, { body });
+  async put<T>(path: string, body?: unknown): Promise<FreshDeskResponse<T>> {
+    return this.request<T>('PUT', path, { body });
   }
 
-  async delete(apiKey: string, path: string): Promise<FreshDeskResponse<void>> {
-    return this.request<void>(apiKey, 'DELETE', path);
+  async delete(path: string): Promise<FreshDeskResponse<void>> {
+    return this.request<void>('DELETE', path);
   }
 }

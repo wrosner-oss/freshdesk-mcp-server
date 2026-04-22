@@ -5,7 +5,7 @@ import { formatAgentSummary } from '../utils/formatting.js';
 import { formatPaginationFooter } from '../utils/pagination.js';
 import { handleToolError } from '../utils/errors.js';
 
-export function registerAgentTools(server: McpServer, client: FreshDeskClient, getApiKey: (ctx: unknown) => string) {
+export function registerAgentTools(server: McpServer, client: FreshDeskClient) {
   server.registerTool(
     'freshdesk_list_agents',
     {
@@ -18,14 +18,13 @@ export function registerAgentTools(server: McpServer, client: FreshDeskClient, g
         openWorldHint: true,
       },
     },
-    async (args, ctx) => {
+    async (args) => {
       try {
-        const apiKey = getApiKey(ctx);
         const params: Record<string, string | number | boolean | undefined> = {};
         if (args.email) params.email = args.email;
         if (args.state) params.state = args.state;
 
-        const result = await client.get<Array<Record<string, unknown>>>(apiKey, '/agents', {
+        const result = await client.get<Array<Record<string, unknown>>>('/agents', {
           params,
           page: args.page,
           perPage: args.per_page,
@@ -59,10 +58,9 @@ export function registerAgentTools(server: McpServer, client: FreshDeskClient, g
         openWorldHint: true,
       },
     },
-    async (args, ctx) => {
+    async (args) => {
       try {
-        const apiKey = getApiKey(ctx);
-        const result = await client.get<Record<string, unknown>>(apiKey, `/agents/${args.agent_id}`);
+        const result = await client.get<Record<string, unknown>>(`/agents/${args.agent_id}`);
         return { content: [{ type: 'text', text: formatAgentSummary(result.data) }] };
       } catch (error) {
         return handleToolError(error);
@@ -82,10 +80,9 @@ export function registerAgentTools(server: McpServer, client: FreshDeskClient, g
         openWorldHint: true,
       },
     },
-    async (args, ctx) => {
+    async (args) => {
       try {
-        const apiKey = getApiKey(ctx);
-        const result = await client.get<Array<Record<string, unknown>>>(apiKey, '/groups', {
+        const result = await client.get<Array<Record<string, unknown>>>('/groups', {
           page: args.page,
           perPage: args.per_page,
         });

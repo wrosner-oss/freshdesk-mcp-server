@@ -1,0 +1,19 @@
+services:
+  freshdesk-mcp:
+    build: .
+    container_name: freshdesk-mcp
+    restart: unless-stopped
+    ports:
+      - "3106:3000"
+    volumes:
+      - oauth-data:/data
+    environment:
+      - TRANSPORT=http
+      - PORT=3000
+      - FRESHDESK_DOMAIN=${FRESHDESK_DOMAIN}
+      - FRESHDESK_API_KEY=${FRESHDESK_API_KEY}
+      - MCP_AUTH_TOKEN=${MCP_AUTH_TOKEN}
+      - MCP_SERVER_URL=${MCP_SERVER_URL}
+
+volumes:
+  oauth-data:

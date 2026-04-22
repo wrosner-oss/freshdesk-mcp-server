@@ -1,27 +1,19 @@
-FROM node:20-alpine AS builder
-
+FROM node:22-alpine AS builder
 WORKDIR /app
-
 COPY package.json package-lock.json ./
 RUN npm ci
-
 COPY tsconfig.json ./
+ARG CACHE_BUST=1
 COPY src/ ./src/
 RUN npm run build
 
-# --- Production stage ---
-FROM node:20-alpine
-
+FROM node:22-alpine
 WORKDIR /app
-
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
-
-COPY --from=builder /app/dist ./dist
-
-ENV HOST=0.0.0.0
+COPY --from=builder /app/dist/ ./dist/
+ENV TRANSPORT=http
 ENV PORT=3000
-
+ENV HOST=0.0.0.0
 EXPOSE 3000
-
-CMD ["node", "dist/index.js"]
+ENTRYPOINT ["node", "dist/index.js"]

@@ -11,7 +11,7 @@ import { formatContactSummary } from '../utils/formatting.js';
 import { formatPaginationFooter } from '../utils/pagination.js';
 import { handleToolError } from '../utils/errors.js';
 
-export function registerContactTools(server: McpServer, client: FreshDeskClient, getApiKey: (ctx: unknown) => string) {
+export function registerContactTools(server: McpServer, client: FreshDeskClient) {
   server.registerTool(
     'freshdesk_list_contacts',
     {
@@ -24,16 +24,15 @@ export function registerContactTools(server: McpServer, client: FreshDeskClient,
         openWorldHint: true,
       },
     },
-    async (args, ctx) => {
+    async (args) => {
       try {
-        const apiKey = getApiKey(ctx);
         const params: Record<string, string | number | boolean | undefined> = {};
         if (args.email) params.email = args.email;
         if (args.phone) params.phone = args.phone;
         if (args.company_id) params.company_id = args.company_id;
         if (args.state) params.state = args.state;
 
-        const result = await client.get<Array<Record<string, unknown>>>(apiKey, '/contacts', {
+        const result = await client.get<Array<Record<string, unknown>>>('/contacts', {
           params,
           page: args.page,
           perPage: args.per_page,
@@ -67,10 +66,9 @@ export function registerContactTools(server: McpServer, client: FreshDeskClient,
         openWorldHint: true,
       },
     },
-    async (args, ctx) => {
+    async (args) => {
       try {
-        const apiKey = getApiKey(ctx);
-        const result = await client.get<Record<string, unknown>>(apiKey, `/contacts/${args.contact_id}`);
+        const result = await client.get<Record<string, unknown>>(`/contacts/${args.contact_id}`);
         return { content: [{ type: 'text', text: formatContactSummary(result.data) }] };
       } catch (error) {
         return handleToolError(error);
@@ -90,10 +88,9 @@ export function registerContactTools(server: McpServer, client: FreshDeskClient,
         openWorldHint: true,
       },
     },
-    async (args, ctx) => {
+    async (args) => {
       try {
-        const apiKey = getApiKey(ctx);
-        const result = await client.post<Record<string, unknown>>(apiKey, '/contacts', args);
+        const result = await client.post<Record<string, unknown>>('/contacts', args);
         return {
           content: [{
             type: 'text',
@@ -119,11 +116,10 @@ export function registerContactTools(server: McpServer, client: FreshDeskClient,
         openWorldHint: true,
       },
     },
-    async (args, ctx) => {
+    async (args) => {
       try {
-        const apiKey = getApiKey(ctx);
         const { contact_id, ...body } = args;
-        const result = await client.put<Record<string, unknown>>(apiKey, `/contacts/${contact_id}`, body);
+        const result = await client.put<Record<string, unknown>>(`/contacts/${contact_id}`, body);
         return {
           content: [{
             type: 'text',
@@ -148,11 +144,9 @@ export function registerContactTools(server: McpServer, client: FreshDeskClient,
         openWorldHint: true,
       },
     },
-    async (args, ctx) => {
+    async (args) => {
       try {
-        const apiKey = getApiKey(ctx);
         const result = await client.get<{ results: Array<Record<string, unknown>>; total: number }>(
-          apiKey,
           '/search/contacts',
           { params: { query: `"${args.query}"` } },
         );
