@@ -9,7 +9,7 @@ import { formatConversation } from '../utils/formatting.js';
 import { formatPaginationFooter } from '../utils/pagination.js';
 import { handleToolError } from '../utils/errors.js';
 
-export function registerConversationTools(server: McpServer, client: FreshDeskClient, getApiKey: (ctx: unknown) => string) {
+export function registerConversationTools(server: McpServer, client: FreshDeskClient) {
   server.registerTool(
     'freshdesk_list_conversations',
     {
@@ -22,11 +22,9 @@ export function registerConversationTools(server: McpServer, client: FreshDeskCl
         openWorldHint: true,
       },
     },
-    async (args, ctx) => {
+    async (args) => {
       try {
-        const apiKey = getApiKey(ctx);
         const result = await client.get<Array<Record<string, unknown>>>(
-          apiKey,
           `/tickets/${args.ticket_id}/conversations`,
           { page: args.page, perPage: args.per_page },
         );
@@ -59,12 +57,10 @@ export function registerConversationTools(server: McpServer, client: FreshDeskCl
         openWorldHint: true,
       },
     },
-    async (args, ctx) => {
+    async (args) => {
       try {
-        const apiKey = getApiKey(ctx);
         const { ticket_id, ...body } = args;
         const result = await client.post<Record<string, unknown>>(
-          apiKey,
           `/tickets/${ticket_id}/reply`,
           body,
         );
@@ -92,12 +88,10 @@ export function registerConversationTools(server: McpServer, client: FreshDeskCl
         openWorldHint: true,
       },
     },
-    async (args, ctx) => {
+    async (args) => {
       try {
-        const apiKey = getApiKey(ctx);
         const { ticket_id, ...body } = args;
         const result = await client.post<Record<string, unknown>>(
-          apiKey,
           `/tickets/${ticket_id}/notes`,
           body,
         );

@@ -12,7 +12,7 @@ import { formatTicketSummary, formatTicketDetail } from '../utils/formatting.js'
 import { formatPaginationFooter } from '../utils/pagination.js';
 import { handleToolError } from '../utils/errors.js';
 
-export function registerTicketTools(server: McpServer, client: FreshDeskClient, getApiKey: (ctx: unknown) => string) {
+export function registerTicketTools(server: McpServer, client: FreshDeskClient) {
   server.registerTool(
     'freshdesk_list_tickets',
     {
@@ -25,9 +25,8 @@ export function registerTicketTools(server: McpServer, client: FreshDeskClient, 
         openWorldHint: true,
       },
     },
-    async (args, ctx) => {
+    async (args) => {
       try {
-        const apiKey = getApiKey(ctx);
         const params: Record<string, string | number | boolean | undefined> = {};
         if (args.filter) params.filter = args.filter;
         if (args.order_by) params.order_by = args.order_by;
@@ -37,7 +36,7 @@ export function registerTicketTools(server: McpServer, client: FreshDeskClient, 
         if (args.email) params.email = args.email;
         if (args.company_id) params.company_id = args.company_id;
 
-        const result = await client.get<Array<Record<string, unknown>>>(apiKey, '/tickets', {
+        const result = await client.get<Array<Record<string, unknown>>>('/tickets', {
           params,
           page: args.page,
           perPage: args.per_page,
@@ -75,13 +74,12 @@ export function registerTicketTools(server: McpServer, client: FreshDeskClient, 
         openWorldHint: true,
       },
     },
-    async (args, ctx) => {
+    async (args) => {
       try {
-        const apiKey = getApiKey(ctx);
         const params: Record<string, string | number | boolean | undefined> = {};
         if (args.include) params.include = args.include;
 
-        const result = await client.get<Record<string, unknown>>(apiKey, `/tickets/${args.ticket_id}`, { params });
+        const result = await client.get<Record<string, unknown>>(`/tickets/${args.ticket_id}`, { params });
         return { content: [{ type: 'text', text: formatTicketDetail(result.data) }] };
       } catch (error) {
         return handleToolError(error);
@@ -101,11 +99,10 @@ export function registerTicketTools(server: McpServer, client: FreshDeskClient, 
         openWorldHint: true,
       },
     },
-    async (args, ctx) => {
+    async (args) => {
       try {
-        const apiKey = getApiKey(ctx);
         const { ...body } = args;
-        const result = await client.post<Record<string, unknown>>(apiKey, '/tickets', body);
+        const result = await client.post<Record<string, unknown>>('/tickets', body);
         return { content: [{ type: 'text', text: `Ticket created successfully.\n\n${formatTicketDetail(result.data)}` }] };
       } catch (error) {
         return handleToolError(error);
@@ -126,11 +123,10 @@ export function registerTicketTools(server: McpServer, client: FreshDeskClient, 
         openWorldHint: true,
       },
     },
-    async (args, ctx) => {
+    async (args) => {
       try {
-        const apiKey = getApiKey(ctx);
         const { ticket_id, ...body } = args;
-        const result = await client.put<Record<string, unknown>>(apiKey, `/tickets/${ticket_id}`, body);
+        const result = await client.put<Record<string, unknown>>(`/tickets/${ticket_id}`, body);
         return { content: [{ type: 'text', text: `Ticket #${ticket_id} updated.\n\n${formatTicketDetail(result.data)}` }] };
       } catch (error) {
         return handleToolError(error);
@@ -150,10 +146,9 @@ export function registerTicketTools(server: McpServer, client: FreshDeskClient, 
         openWorldHint: true,
       },
     },
-    async (args, ctx) => {
+    async (args) => {
       try {
-        const apiKey = getApiKey(ctx);
-        await client.delete(apiKey, `/tickets/${args.ticket_id}`);
+        await client.delete(`/tickets/${args.ticket_id}`);
         return { content: [{ type: 'text', text: `Ticket #${args.ticket_id} has been moved to trash.` }] };
       } catch (error) {
         return handleToolError(error);
@@ -173,11 +168,9 @@ export function registerTicketTools(server: McpServer, client: FreshDeskClient, 
         openWorldHint: true,
       },
     },
-    async (args, ctx) => {
+    async (args) => {
       try {
-        const apiKey = getApiKey(ctx);
         const result = await client.get<{ results: Array<Record<string, unknown>>; total: number }>(
-          apiKey,
           '/search/tickets',
           { params: { query: `"${args.query}"` } },
         );

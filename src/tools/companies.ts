@@ -5,7 +5,7 @@ import { formatCompanySummary } from '../utils/formatting.js';
 import { formatPaginationFooter } from '../utils/pagination.js';
 import { handleToolError } from '../utils/errors.js';
 
-export function registerCompanyTools(server: McpServer, client: FreshDeskClient, getApiKey: (ctx: unknown) => string) {
+export function registerCompanyTools(server: McpServer, client: FreshDeskClient) {
   server.registerTool(
     'freshdesk_list_companies',
     {
@@ -18,10 +18,9 @@ export function registerCompanyTools(server: McpServer, client: FreshDeskClient,
         openWorldHint: true,
       },
     },
-    async (args, ctx) => {
+    async (args) => {
       try {
-        const apiKey = getApiKey(ctx);
-        const result = await client.get<Array<Record<string, unknown>>>(apiKey, '/companies', {
+        const result = await client.get<Array<Record<string, unknown>>>('/companies', {
           page: args.page,
           perPage: args.per_page,
         });
@@ -54,10 +53,9 @@ export function registerCompanyTools(server: McpServer, client: FreshDeskClient,
         openWorldHint: true,
       },
     },
-    async (args, ctx) => {
+    async (args) => {
       try {
-        const apiKey = getApiKey(ctx);
-        const result = await client.get<Record<string, unknown>>(apiKey, `/companies/${args.company_id}`);
+        const result = await client.get<Record<string, unknown>>(`/companies/${args.company_id}`);
         return { content: [{ type: 'text', text: formatCompanySummary(result.data) }] };
       } catch (error) {
         return handleToolError(error);

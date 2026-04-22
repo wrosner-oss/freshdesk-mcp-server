@@ -9,13 +9,14 @@ import { registerCannedResponseTools } from './tools/canned-responses.js';
 import { registerTimeEntryTools } from './tools/time-entries.js';
 
 /**
- * Creates a configured McpServer instance with all FreshDesk tools registered.
+ * Creates a configured McpServer instance with all Freshdesk tools registered.
  *
- * In stateless mode, a new server is created per request. The API key is
- * extracted from the request context (set by the HTTP handler from headers).
+ * The server holds one service-account API key for its lifetime. Every tool
+ * call goes out as that key. Access to this server is gated upstream by
+ * MCP_AUTH_TOKEN (raw Bearer for Claude Code, OAuth-wrapped for Desktop).
  */
-export function createServer(domain: string, apiKeyForRequest: string): McpServer {
-  const client = new FreshDeskClient(domain);
+export function createServer(domain: string, apiKey: string): McpServer {
+  const client = new FreshDeskClient(domain, apiKey);
 
   const server = new McpServer(
     {
@@ -29,16 +30,13 @@ export function createServer(domain: string, apiKeyForRequest: string): McpServe
     },
   );
 
-  // In stateless mode, the API key is known at server creation time (one server per request).
-  const getApiKey = (_ctx: unknown): string => apiKeyForRequest;
-
-  registerTicketTools(server, client, getApiKey);
-  registerConversationTools(server, client, getApiKey);
-  registerContactTools(server, client, getApiKey);
-  registerAgentTools(server, client, getApiKey);
-  registerCompanyTools(server, client, getApiKey);
-  registerCannedResponseTools(server, client, getApiKey);
-  registerTimeEntryTools(server, client, getApiKey);
+  registerTicketTools(server, client);
+  registerConversationTools(server, client);
+  registerContactTools(server, client);
+  registerAgentTools(server, client);
+  registerCompanyTools(server, client);
+  registerCannedResponseTools(server, client);
+  registerTimeEntryTools(server, client);
 
   return server;
 }

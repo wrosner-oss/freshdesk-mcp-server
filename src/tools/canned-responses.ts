@@ -4,8 +4,8 @@ import { handleToolError } from '../utils/errors.js';
 import { truncateHtml } from '../utils/formatting.js';
 import { z } from 'zod';
 
-export function registerCannedResponseTools(server: McpServer, client: FreshDeskClient, getApiKey: (ctx: unknown) => string) {
-  // Use an empty input schema so the callback gets (args, ctx) signature
+export function registerCannedResponseTools(server: McpServer, client: FreshDeskClient) {
+  // Use an empty input schema so the callback gets (args) signature
   server.registerTool(
     'freshdesk_list_canned_responses',
     {
@@ -20,11 +20,10 @@ export function registerCannedResponseTools(server: McpServer, client: FreshDesk
         openWorldHint: true,
       },
     },
-    async (_args, ctx) => {
+    async (_args) => {
       try {
-        const apiKey = getApiKey(ctx);
         // First get folders
-        const foldersResult = await client.get<Array<Record<string, unknown>>>(apiKey, '/canned_response_folders');
+        const foldersResult = await client.get<Array<Record<string, unknown>>>('/canned_response_folders');
 
         if (foldersResult.data.length === 0) {
           return { content: [{ type: 'text', text: 'No canned response folders found.' }] };
@@ -37,7 +36,6 @@ export function registerCannedResponseTools(server: McpServer, client: FreshDesk
 
           // Get responses in this folder
           const responsesResult = await client.get<Array<Record<string, unknown>>>(
-            apiKey,
             `/canned_response_folders/${folder.id}/canned_responses`,
           );
 
