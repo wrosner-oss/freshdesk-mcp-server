@@ -15,6 +15,7 @@ import {
 } from './constants.js';
 import { SimpleOAuthProvider } from './oauth.js';
 import { createServer } from './server.js';
+import { escapeHtml } from './utils/html.js';
 
 if (!FRESHDESK_DOMAIN) {
   console.error('FRESHDESK_DOMAIN environment variable is required.');
@@ -43,15 +44,6 @@ app.set('trust proxy', 1);
 // JSON-RPC envelopes are small; cap well below anything a DoS amplifier would want.
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: false }));
-
-function escapeHtml(s: string): string {
-  return s
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
 
 const issuerUrl = new URL(MCP_SERVER_URL || `http://localhost:${PORT}`);
 const mcpServerUrl = new URL(`${issuerUrl.origin}/mcp`);

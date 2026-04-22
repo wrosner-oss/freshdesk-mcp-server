@@ -13,6 +13,7 @@ import type {
   OAuthTokens,
 } from "@modelcontextprotocol/sdk/shared/auth.js";
 import type { AuthInfo } from "@modelcontextprotocol/sdk/server/auth/types.js";
+import { escapeHtml } from "./utils/html.js";
 
 interface PendingSession {
   client: OAuthClientInformationFull;
@@ -150,7 +151,8 @@ export class SimpleOAuthProvider implements OAuthServerProvider {
       expiresAt: Date.now() + 10 * 60 * 1000,
     });
 
-    const clientName = client.client_name || "Claude Desktop";
+    // clientName comes from unauthenticated dynamic client registration — escape before HTML interpolation.
+    const clientName = escapeHtml(client.client_name || "Claude Desktop");
     res.send(`<!DOCTYPE html>
 <html>
 <head>
